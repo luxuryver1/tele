@@ -4,13 +4,22 @@ import os
 from telegram import Update, ReplyKeyboardMarkup
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 
+# ====== TOKEN ======
 TOKEN = os.getenv("TOKEN")
 
+if not TOKEN:
+    print("❌ LỖI: Thiếu TOKEN trong Environment Variables")
+    exit()
+
+print("✅ TOKEN OK")
+
+# ====== LOG ======
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=logging.INFO
 )
 
+# ====== DATABASE ======
 conn = sqlite3.connect("users.db", check_same_thread=False)
 cursor = conn.cursor()
 
@@ -23,6 +32,7 @@ CREATE TABLE IF NOT EXISTS users (
 """)
 conn.commit()
 
+# ====== MENU ======
 menu_keyboard = [
     ["💰 Nạp tiền", "🆕 Tạo acc"],
     ["👤 Tài khoản"]
@@ -30,9 +40,11 @@ menu_keyboard = [
 
 reply_markup = ReplyKeyboardMarkup(menu_keyboard, resize_keyboard=True)
 
+# ====== START ======
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("Chào bạn!", reply_markup=reply_markup)
+    await update.message.reply_text("🤖 Bot đang hoạt động!", reply_markup=reply_markup)
 
+# ====== TẠO ACC ======
 async def create_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.message.from_user
 
@@ -49,6 +61,7 @@ async def create_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     await update.message.reply_text("✅ Tạo tài khoản thành công!")
 
+# ====== XEM TÀI KHOẢN ======
 async def get_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.message.from_user
 
@@ -63,6 +76,7 @@ async def get_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"👤 Username: {data[1]}\n💰 Số dư: {data[2]}đ"
     )
 
+# ====== NẠP TIỀN ======
 async def deposit(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.message.from_user
 
@@ -85,6 +99,7 @@ async def deposit(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"💰 Nạp +10.000đ\n👉 Số dư: {new_balance}đ"
     )
 
+# ====== HANDLE ======
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text
 
@@ -100,6 +115,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         await update.message.reply_text("❌ Chọn đúng chức năng!")
 
+# ====== MAIN ======
 def main():
     app = ApplicationBuilder().token(TOKEN).build()
 
